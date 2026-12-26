@@ -288,7 +288,8 @@ function cmdCf() {
   }
 
   // D1 表结构初始化：只执行 schema.sql（幂等，已含 pinned 列），无需额外迁移脚本
-  run('npx', ['wrangler', 'd1', 'execute', 'msxt-blog', '--remote', '--file=./schema.sql'], WORKER)
+  // --yes：Wrangler 4.x 会提示「D1 执行期间短时不可用」，非交互/Agent 模式必须自动确认
+  run('npx', ['wrangler', 'd1', 'execute', 'msxt-blog', '--remote', '--file=./schema.sql', '--yes'], WORKER)
 
   // Secrets 仅通过 stdin 写入，绝不打印
   secretPut('JWT_SECRET', jwtSecret)
