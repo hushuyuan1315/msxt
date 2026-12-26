@@ -78,4 +78,4 @@ node scripts/deploy.mjs docker
 
 ## 📄 许可证
 
-[MIT](LICENSE)
+[CC BY-NC-SA 4.0](LICENSE)（署名-非商业性使用-相同方式共享；商业使用需另行授权）
