@@ -154,9 +154,9 @@ node -v
    ```bash
    cd Desktop
    ```
-2. 下载代码（把 `<你的 GitHub 仓库地址>` 换成真实仓库地址）：
+2. 下载代码：
    ```bash
-   git clone <你的 GitHub 仓库地址> msxt
+   git clone https://github.com/hushuyuan1315/msxt.git msxt
    cd msxt
    ```
    > 如果电脑没装 git：Windows 到 <https://git-scm.com/> 下载安装一路下一步；装完重新打开终端再执行上面命令。也可以直接在 GitHub 页面点 **Code → Download ZIP** 解压成 `msxt` 文件夹。
@@ -335,7 +335,7 @@ npx wrangler turnstile widget create msxt --domain 你的域名 --mode managed
 
 **本地运行**（需 Node.js 22+ 和 [Rust](https://rustup.rs/)）：
 ```bash
-git clone <你的 GitHub 仓库地址> msxt
+git clone https://github.com/hushuyuan1315/msxt.git msxt
 cd msxt
 node scripts/deploy.mjs init
 node scripts/deploy.mjs local
@@ -344,7 +344,7 @@ node scripts/deploy.mjs local
 
 **Docker 运行**（只需 [Docker Desktop](https://www.docker.com/products/docker-desktop/)）：
 ```bash
-git clone <你的 GitHub 仓库地址> msxt
+git clone https://github.com/hushuyuan1315/msxt.git msxt
 cd msxt
 node scripts/deploy.mjs init
 node scripts/deploy.mjs docker
