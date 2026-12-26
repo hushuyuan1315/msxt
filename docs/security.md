@@ -1,4 +1,4 @@
-# 省请求核算与开源脱敏
+# 省请求核算与私有配置
 
 ## 省请求核算（Workers Free 100,000 次/天）
 
@@ -13,25 +13,18 @@
 
 假设 100 人各冷启动一次并停留在可见评论区 3 分钟，按常规轮询估算约 **1,200 次/天（约额度的 1.2%）**。评论写 D1，**完全不占 KV 的 1,000 次写/天**；发布快照、邮件验证码等功能会使用 KV。参考额度：Workers 10 万请求/天、KV 1,000 写/天 + 10 万读/天、D1 500 万行读/天 + 10 万行写/天。
 
-## 开源脱敏清单（已处理）
+## 本地私有配置
 
-本仓库**不含作者任何真实数据**。仓库已配置根 `.gitignore`，以下文件只存在于本机、绝不入库：
+初始化脚本生成的密钥与真实资源 ID 只保存在本机，不随仓库分发。根 `.gitignore` 排除以下路径：
 
 ```
-.workbuddy/                 # 记忆与本机备份
+.workbuddy/
 .env / .env.local / .env.deploy
-msxtworker/wrangler.toml    # 真实 D1/KV ID、域名、高熵入口、Turnstile Site Key
-msxtworker/scripts/allowlist.txt  # 本机 IP 白名单
-msxtbackend/data/  uploads/ .verify*
+msxtworker/wrangler.toml
+msxtworker/scripts/allowlist.txt
+msxtbackend/data/  msxtbackend/uploads/
 msxtfronted/dist/  node_modules/
 **/target/  **/.wrangler/  __pycache__/
 ```
 
-已做的代码级脱敏：
-
-- `ADMIN_ENTRY` 由环境变量注入（`VITE_ADMIN_ENTRY` / wrangler `[vars]`），源码默认值仅为占位；
-- `wrangler.toml.example`、`.env.example`、所有 `scripts/*.py` 与 `refresh-snapshot.mjs` 中的域名、邮箱、入口均为占位或环境变量；
-- `msxtfronted/public/data/bootstrap.json` 已替换为 0 文章的干净示例数据；
-- 推送前执行 `node scripts/deploy.mjs check` 可自动扫描拟入库文件中是否残留真实域名、邮箱、高熵入口、Site Key、KV ID、Resend Key 或真实姓名。
-
-> 另请确认 Git 历史中没有旧密钥（特别是曾经明文出现过的 Resend Key，应在 Resend 控制台先 Revoke 再换新的）。
+仓库内的 `ADMIN_ENTRY`、`TURNSTILE_SITE_KEY` 等均以环境变量或占位值提供；`msxtfronted/public/data/bootstrap.json` 为不含真实文章的示例基线。推送前可执行 `node scripts/deploy.mjs check` 扫描拟入库文件中的敏感信息。
