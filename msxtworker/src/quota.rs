@@ -14,6 +14,38 @@ pub const CLASS_A_HARD: i64 = 900_000;
 pub const CLASS_B_WARN: i64 = 8_000_000;
 pub const CLASS_B_HARD: i64 = 9_000_000;
 
+// 单条条件 UPSERT：先检查所有涉及资源再写，保证并发下不超预算
+const RESERVE_SQL: &str = r#"
+-- A single SQLite statement checks every requested resource before changing any row.
+WITH delta(k, n, cap) AS (VALUES ('storage', ?1, ?2), (?3, ?4, ?5), (?6, ?7, ?8)),
+budget AS MATERIALIZED (
+  SELECT k, n, cap, q.value AS used FROM delta
+  LEFT JOIN quota_counters q ON q.key = k WHERE n > 0
+)
+INSERT INTO quota_counters(key, value, updated_at)
+SELECT k, n, ?9 FROM budget
+WHERE NOT EXISTS (
+  SELECT 1 FROM budget WHERE (k = 'storage' AND used IS NULL)
+    OR (used IS NOT NULL AND (typeof(used) <> 'integer' OR used < 0))
+    OR COALESCE(used, 0) > cap - n
+)
+ON CONFLICT(key) DO UPDATE SET value = value + excluded.value, updated_at = excluded.updated_at
+RETURNING key, value
+"#;
+
+// 同一对象版本只释放一次，读 value 并写回 remaining 在同一语句内完成
+const RELEASE_SQL: &str = r#"
+WITH credit AS MATERIALIZED (
+  SELECT value - ?2 AS remaining FROM quota_counters
+  WHERE key = 'storage' AND value >= ?2
+    AND NOT EXISTS (SELECT 1 FROM quota_counters WHERE key = ?1)
+)
+INSERT INTO quota_counters(key, value, updated_at)
+SELECT 'storage', remaining, ?3 FROM credit
+UNION ALL SELECT ?1, 1, ?3 FROM credit WHERE true
+ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+"#;
+
 fn month() -> String {
     Utc::now().format("%Y-%m").to_string()
 }
@@ -129,7 +161,7 @@ pub async fn reserve(state: &AppState, bytes: i64, a: i64, b: i64) -> ApiResult<
     let m = month();
     let ka = key(&m, "class_a");
     let kb = key(&m, "class_b");
-    let rows: Vec<Value> = state.db.all(include_str!("reserve.sql"), &[
+    let rows: Vec<Value> = state.db.all(RESERVE_SQL, &[
         big_int(bytes), big_int(STORAGE_HARD), text(&ka), big_int(a), big_int(CLASS_A_HARD),
         text(&kb), big_int(b), big_int(CLASS_B_HARD), text(&Utc::now().to_rfc3339()),
     ]).await.map_err(|_| AppError::internal("无法预留额度，已暂停 R2 操作"))?;
@@ -154,7 +186,7 @@ pub async fn reserve(state: &AppState, bytes: i64, a: i64, b: i64) -> ApiResult<
 pub async fn release(state: &AppState, version: &str, bytes: i64) -> ApiResult<()> {
     if version.is_empty() || bytes <= 0 { return Ok(()); }
     let marker = format!("released:{version}");
-    state.db.run(include_str!("release.sql"), &[text(&marker), big_int(bytes), text(&Utc::now().to_rfc3339())])
+    state.db.run(RELEASE_SQL, &[text(&marker), big_int(bytes), text(&Utc::now().to_rfc3339())])
         .await.map_err(|_| AppError::internal("对象已删除，请核对存储额度"))?;
     Ok(())
 }

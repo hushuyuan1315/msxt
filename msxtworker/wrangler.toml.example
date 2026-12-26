@@ -33,9 +33,10 @@ url_transformations = { enabled = true }
 binding = "SECURITY_KV"
 id = "REPLACE_WITH_YOUR_KV_ID"
 
+# 自定义域名：Cloudflare 自动配置 DNS 记录，无需 zone_name 或手动加 A 记录
 [[routes]]
-pattern = "REPLACE_WITH_YOUR_DOMAIN/*"
-zone_name = "REPLACE_WITH_YOUR_DOMAIN"
+pattern = "REPLACE_WITH_YOUR_DOMAIN"
+custom_domain = true
 
 [vars]
 # 用 24 位以上随机字符生成：python -c "import secrets; print('/' + secrets.token_urlsafe(24))"

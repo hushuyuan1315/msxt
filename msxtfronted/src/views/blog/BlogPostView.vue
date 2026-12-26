@@ -37,10 +37,23 @@ const slug = computed(() => String(route.params.slug || ''))
 const previewHtml = computed(() => renderMarkdownPreview(commentForm.value.content).html)
 
 const threadList = computed(() => {
-  const roots = comments.value.filter((c) => !c.parent_id)
+  // 所有子回复（含对子回复的回复）平铺到所属根评论下，限制展示为 2 层，避免三级回复被隐藏
+  const byId = new Map(comments.value.map((c) => [c.id, c]))
+  const rootOf = (c: Comment): number => {
+    let cur = c
+    const seen = new Set<number>([cur.id])
+    while (cur.parent_id) {
+      const parent = byId.get(cur.parent_id)
+      if (!parent || seen.has(parent.id)) break
+      seen.add(parent.id)
+      cur = parent
+    }
+    return cur.id
+  }
+  const roots = comments.value.filter((c) => !c.parent_id || !byId.has(c.parent_id))
   const repliesOf = (id: number) =>
     comments.value
-      .filter((c) => c.parent_id === id)
+      .filter((c) => c.parent_id && rootOf(c) === id)
       .sort((a, b) => a.created_at.localeCompare(b.created_at))
   const list = roots.map((c) => ({ comment: c, replies: repliesOf(c.id) }))
   if (sortBy.value === 'hottest') {

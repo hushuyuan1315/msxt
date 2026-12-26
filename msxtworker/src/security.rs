@@ -19,6 +19,19 @@ use worker::{kv::KvStore, send::SendWrapper};
 
 type HmacSha256 = Hmac<Sha256>;
 
+// 单条语句累加登录来源与账号失败次数：5 次临时锁 5 小时（18000 秒），第 7 次硬锁
+const LOCK_FAILURE_SQL: &str = r#"
+INSERT INTO login_lockouts(scope, failures, locked_until, hard_locked, updated_at)
+SELECT ?1, 1, 0, 0, ?3
+UNION ALL SELECT ?2, 1, 0, 0, ?3 WHERE ?2 <> '' AND ?2 <> ?1
+ON CONFLICT(scope) DO UPDATE SET
+  failures = failures + 1,
+  locked_until = CASE WHEN failures + 1 >= 7 THEN 0
+                      WHEN failures + 1 >= 5 THEN ?3 + 18000 ELSE 0 END,
+  hard_locked = MAX(hard_locked, failures + 1 >= 7),
+  updated_at = ?3
+"#;
+
 #[derive(Debug)]
 pub struct AppError {
     pub status: StatusCode,
@@ -381,7 +394,7 @@ pub fn account_scope(username: &str) -> String {
 
 pub async fn record_failure(state: &AppState, scope: &str, account: Option<&str>) -> ApiResult<()> {
     let account = account.filter(|u| !u.trim().is_empty()).map(account_scope).unwrap_or_default();
-    state.db.run(include_str!("lock_failure.sql"),
+    state.db.run(LOCK_FAILURE_SQL,
         &[text(scope), text(&account), integer(Utc::now().timestamp())])
         .await.map_err(|e| AppError::internal(e.to_string()))?;
     Ok(())
