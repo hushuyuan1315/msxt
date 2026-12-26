@@ -73,9 +73,9 @@ node scripts/deploy.mjs docker
 
 本项目的页面与风格设计参考了以下两位作者的开源项目，感谢他们的分享：
 
-- **博客页面参考**：[LC044](https://github.com/LC044) 的 [TimelessTales](https://github.com/LC044/TimelessTales)（一个极简的个人主页）
-- **博客风格参考**：[Mereithhh](https://github.com/Mereithhh) 的 [VanBlog](https://github.com/Mereithhh/vanblog)（后台、编辑器、详情页、评论与目录设计）
+- **博客页面参考**：[LC044](https://github.com/LC044) 的 [TimelessTales](https://github.com/LC044/TimelessTales)（MIT，一个极简的个人主页）
+- **博客风格与版式实现**：[Mereithhh](https://github.com/Mereithhh) 的 [VanBlog](https://github.com/Mereithhh/vanblog)（GPL-3.0，后台、编辑器、详情页、评论与目录等页面样式按其版式实现，本项目以 GPL-3.0 同协议共享）
 
 ## 📄 许可证
 
-[CC BY-NC-SA 4.0](LICENSE)（署名-非商业性使用-相同方式共享；商业使用需另行授权）
+[GNU General Public License v3.0](LICENSE)（强 copyleft：允许商用、修改与再分发，分发时须提供完整源码，衍生作品须以 GPL-3.0 同协议开放）
