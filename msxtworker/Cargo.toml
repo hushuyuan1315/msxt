@@ -1,0 +1,36 @@
+[package]
+name = "msxt-worker"
+version = "0.1.0"
+edition = "2021"
+description = "码上星途 - Rust Cloudflare Workers 后端 (WASM)"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+worker = { version = "0.9.0", features = ["http", "axum", "d1"] }
+worker-macros = { version = "0.9.0", features = ["http"] }
+axum = { version = "0.8", default-features = false, features = ["json", "multipart", "query", "macros"] }
+tower-service = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde", "wasmbind"] }
+uuid = { version = "1", features = ["v4", "js"] }
+argon2 = "0.5"
+rand_core = { version = "0.6", features = ["getrandom"] }
+getrandom = { version = "0.2", features = ["js"] }
+hmac = "0.12"
+sha2 = "0.10"
+base64 = "0.22"
+url = "2"
+wasm-bindgen = "0.2.130"
+wasm-bindgen-futures = "0.4.80"
+js-sys = "0.3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-O"]

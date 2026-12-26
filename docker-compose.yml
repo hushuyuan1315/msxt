@@ -1,0 +1,35 @@
+services:
+  msxt:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # 生成方式：python -c "import secrets; print('/' + secrets.token_urlsafe(24))"
+        VITE_ADMIN_ENTRY: ${VITE_ADMIN_ENTRY:-/change-me-admin-entry}
+    container_name: msxt-blog
+    restart: unless-stopped
+    # 仅绑定本机回环；公网访问请接 Cloudflare Tunnel / Nginx + HTTPS，不直接暴露 3001
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - ./data:/app/msxtbackend/data
+      - ./uploads:/app/msxtbackend/uploads
+    environment:
+      ADDR: 0.0.0.0:3001
+      DATA_DIR: data
+      FRONTEND_DIST: /app/msxtfronted/dist
+      LOCAL_ADMIN_ADDR: 127.0.0.1:3002
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      INIT_ADMIN_USER: ${INIT_ADMIN_USER:-admin}
+      INIT_ADMIN_PASSWORD: ${INIT_ADMIN_PASSWORD:-admin123}
+      INIT_ADMIN_DISPLAY_NAME: ${INIT_ADMIN_DISPLAY_NAME:-博主}
+      JWT_SECRET: ${JWT_SECRET:-}
+      ADMIN_UNLOCK_TOKEN: ${ADMIN_UNLOCK_TOKEN:-}
+      ADMIN_ENTRY: ${VITE_ADMIN_ENTRY:-/change-me-admin-entry}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-465}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      TURNSTILE_SECRET: ${TURNSTILE_SECRET:-}

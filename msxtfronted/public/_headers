@@ -1,0 +1,15 @@
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
+
+# 静态快照是内容变更后的唯一可见入口：必须每次校验新鲜度，避免刷新上线后老访客仍拿到旧快照
+# Static Assets 直出且支持 ETag 304，不消耗 Worker 请求额度
+/data/*
+  Cache-Control: no-cache, must-revalidate
+  X-Content-Type-Options: nosniff
+
+/icons/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate

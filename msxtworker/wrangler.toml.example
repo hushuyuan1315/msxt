@@ -1,0 +1,51 @@
+# 复制为 wrangler.toml 并填入你自己的资源 ID（wrangler.toml 已被 .gitignore 忽略）
+name = "msxt-blog"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[build]
+command = "worker-build --release"
+
+[assets]
+directory = "../msxtfronted/dist"
+binding = "ASSETS"
+# 静态优先：HTML/JS/CSS 与 /data/bootstrap.json 由 Static Assets 直接返回，不消耗 Worker 请求额度
+run_worker_first = false
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "msxt-blog"
+database_id = "REPLACE_WITH_YOUR_D1_ID"
+
+# 媒体存储（必选）：先开通 R2 订阅并创建 Standard 桶，再填桶名；图片/附件上传与访问都依赖它。
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "REPLACE_WITH_YOUR_R2_BUCKET"
+
+# Cloudflare Images 免费变换：5000 次唯一变换/月，超额仅返回 9422 且不扣费
+[images]
+url_transformations = { enabled = true }
+
+# 防刷存储：Workers Free 每天 1000 次写入；图形/滑块验证码为自包含加密令牌（0 次 KV 读写）
+[[kv_namespaces]]
+binding = "SECURITY_KV"
+id = "REPLACE_WITH_YOUR_KV_ID"
+
+[[routes]]
+pattern = "REPLACE_WITH_YOUR_DOMAIN/*"
+zone_name = "REPLACE_WITH_YOUR_DOMAIN"
+
+[vars]
+# 用 24 位以上随机字符生成：python -c "import secrets; print('/' + secrets.token_urlsafe(24))"
+ADMIN_ENTRY = "/REPLACE_WITH_YOUR_SECRET_ENTRY"
+# 与 msxtfronted/.env.local 的 VITE_ADMIN_ENTRY 保持一致
+TURNSTILE_SITE_KEY = "REPLACE_WITH_YOUR_TURNSTILE_SITE_KEY"
+ALLOWED_ORIGINS = "https://REPLACE_WITH_YOUR_DOMAIN"
+
+# 以下 Secrets 严禁写入本文件，使用命令设置：
+#   npx wrangler secret put JWT_SECRET
+#   npx wrangler secret put TURNSTILE_SECRET
+#   npx wrangler secret put MAIL_API_TOKEN
+#   npx wrangler secret put MAIL_FROM

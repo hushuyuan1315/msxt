@@ -1,0 +1,33 @@
+# ===== 本地隐私与凭证：绝不入库 =====
+.workbuddy/
+.env
+.env.local
+.env.*.local
+.env.deploy
+*.pem
+*.key
+msxtworker/wrangler.toml
+msxtworker/scripts/allowlist.txt
+msxtworker/d1-seed.sql
+
+# ===== 用户数据（SQLite / 上传文件 / 验证日志） =====
+*.db
+*.db-wal
+*.db-shm
+msxtbackend/data/
+msxtbackend/uploads/
+msxtbackend/.verify*
+msxtworker/.wrangler/
+msxtworker/build/
+
+# ===== 构建产物与依赖 =====
+target/
+**/target/
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+__pycache__/
+*.pyc
+*.log
+.DS_Store

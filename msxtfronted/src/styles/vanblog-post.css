@@ -1,0 +1,303 @@
+/* ============ 文章详情页 + 评论区：按 VanBlog v2 版式 1:1 对齐 ============ */
+
+/* 详情页双栏：正文 max-w-4xl(896px) + 右侧目录 216px */
+.vb-grid:has(.vb-post-page) {
+  grid-template-columns: minmax(0, 896px) 216px;
+  justify-content: center;
+  gap: 16px;
+}
+.vb-card.vb-empty { min-height: 240px; }
+
+.post-card-wrapper { min-width: 0; }
+.post-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--vb-card);
+  border: 1px solid var(--vb-border);
+  border-radius: 10px;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, .05);
+  padding: 22px 26px 28px;
+}
+[data-theme="dark"] .post-card { box-shadow: 0 2px 14px rgba(0, 0, 0, .25); }
+.post-card-corner { position: absolute; top: 0; left: 0; pointer-events: none; }
+.post-card-corner svg {
+  width: 96px; height: 96px; padding: 24px; transform: rotate(45deg) translate(-36px, -36px);
+  fill: var(--vb-border);
+}
+.post-card-title { display: flex; justify-content: center; }
+.reader-title {
+  position: relative; z-index: 1; margin: 0;
+  font-size: 26px; font-weight: 650; line-height: 1.4; letter-spacing: 0;
+  color: var(--vb-strong); text-align: center;
+  overflow-wrap: anywhere;
+}
+.post-card-sub-title {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap-y: 1px;
+  margin-top: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--vb-border);
+  font-size: 12.5px; color: var(--vb-muted);
+}
+.post-card-sub-title .inline-flex { display: inline-flex; align-items: center; padding-inline: 8px; }
+.post-meta-link { color: inherit; text-decoration: none; }
+.post-meta-link:hover { color: rgb(var(--theme-rgb)); }
+.article-cover { margin: 18px 0 8px; }
+.article-cover img { display: block; width: 100%; border-radius: 8px; }
+.post-content { margin-top: 12px; }
+.post-content > .prose { clear: both; color: var(--vb-text); font-size: 15.5px; line-height: 1.9; }
+.post-content .prose h1,
+.post-content .prose h2,
+.post-content .prose h3,
+.post-content .prose h4 { position: relative; }
+.post-content .prose h2 { font-size: 21px; font-weight: 650; border-bottom: 1px solid var(--vb-border); padding-bottom: 8px; margin-top: 1.6em; }
+.post-content .prose h3 { font-size: 18px; margin-top: 1.5em; }
+.heading-anchor {
+  margin-left: 8px; opacity: 0; font-size: .8em; font-weight: 400;
+  color: rgb(var(--theme-rgb)); text-decoration: none; transition: opacity .15s;
+}
+.post-content .prose h1:hover .heading-anchor,
+.post-content .prose h2:hover .heading-anchor,
+.post-content .prose h3:hover .heading-anchor,
+.post-content .prose h4:hover .heading-anchor,
+.heading-anchor:focus-visible { opacity: 1; }
+.vb-figure { margin: 1.4em 0; text-align: center; }
+.vb-figure img { max-width: 100%; cursor: zoom-in; border-radius: 8px; border: 1px solid var(--vb-border); }
+.vb-figure figcaption { margin-top: 6px; font-size: 12.5px; color: var(--vb-muted); }
+/* 五种高亮块（前台正文，支持自定义标题） */
+.post-content .prose .vb-callout {
+  --callout-color: #275adb;
+  position: relative; margin: 1.3em 0; padding: 14px 18px;
+  border-left: 3px solid var(--callout-color);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--callout-color) 8%, var(--vb-card));
+  color: var(--vb-text);
+}
+.post-content .prose .vb-callout::before {
+  content: attr(data-title); display: block; margin-bottom: 6px;
+  font-size: 13px; font-weight: 600; color: var(--callout-color);
+}
+.post-content .prose .vb-callout > :last-child { margin-bottom: 0; }
+.post-content .prose .vb-callout.info { --callout-color: #275adb; }
+.post-content .prose .vb-callout.note { --callout-color: #595965; }
+.post-content .prose .vb-callout.warning { --callout-color: #9b5800; }
+.post-content .prose .vb-callout.danger { --callout-color: #bd3030; }
+.post-content .prose .vb-callout.tip { --callout-color: #087553; }
+[data-theme="dark"] .post-content .prose .vb-callout.info { --callout-color: #a8c0ff; }
+[data-theme="dark"] .post-content .prose .vb-callout.note { --callout-color: #c5c5ce; }
+[data-theme="dark"] .post-content .prose .vb-callout.warning { --callout-color: #ffcc80; }
+[data-theme="dark"] .post-content .prose .vb-callout.danger { --callout-color: #ff9999; }
+[data-theme="dark"] .post-content .prose .vb-callout.tip { --callout-color: #7bdfb3; }
+
+.vb-katex-block { text-align: center; overflow-x: auto; padding: 6px 0; }
+.vb-katex-inline .katex { font-size: 1.03em; }
+.post-tags-line { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.post-neighbors {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+  margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--vb-border);
+}
+.neighbor-item {
+  display: flex; flex-direction: column; gap: 4px; min-width: 0;
+  color: var(--vb-text); text-decoration: none; font-size: 14px;
+}
+.neighbor-item.align-right { text-align: right; }
+.neighbor-dir { font-size: 12px; color: var(--vb-muted); }
+.neighbor-item:hover .neighbor-title { color: rgb(var(--theme-rgb)); text-decoration: underline; text-underline-offset: .24em; }
+.neighbor-title { font-size: 15px; font-weight: 500; color: var(--vb-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ============ 右侧目录卡片 ============ */
+#toc-card { position: sticky; top: 112px; }
+.toc-panel {
+  overflow-y: auto; max-height: calc(100vh - 130px);
+  background: var(--vb-card); border: 1px solid var(--vb-border);
+  border-radius: 10px; box-shadow: 0 2px 14px rgba(0, 0, 0, .05);
+}
+.toc-heading {
+  position: relative; display: flex; align-items: center; gap: .35rem;
+  padding: .85rem .75rem; font-size: .82rem; font-weight: 600; color: var(--vb-strong);
+}
+.toc-heading button {
+  display: inline-flex; align-items: center; gap: .35rem;
+  border: 0; background: transparent; color: inherit; font: inherit; padding: 0; cursor: default;
+}
+.toc-heading small { margin-left: auto; color: var(--vb-muted); font-size: .76rem; font-variant-numeric: tabular-nums; }
+.toc-heading i {
+  position: absolute; bottom: -2px; left: 0; height: 2px;
+  background: rgb(var(--theme-rgb)); transition: width .22s ease;
+}
+.markdown-navigation { margin: .875rem .875rem 1rem 1.125rem; border-left: 1px solid var(--vb-nav-border); }
+.toc-line { position: relative; }
+.toc-line > button {
+  position: absolute; right: 0; top: 0; z-index: 1; width: 1.75rem; height: 100%;
+  border: 0; border-radius: .4rem; background: transparent; color: var(--vb-muted); font-size: .9rem; cursor: pointer;
+}
+.toc-line > button:hover { background: rgba(128, 128, 128, .12); color: rgb(var(--theme-rgb)); }
+.markdown-navigation .title-anchor {
+  position: relative; display: block; padding: .55rem 1.75rem .55rem .5rem;
+  line-height: 1.55; color: var(--vb-muted); font-size: 12.5px; text-decoration: none;
+  border-radius: 0 .5rem .5rem 0; overflow-wrap: anywhere;
+}
+.markdown-navigation .title-anchor:is(:hover, .active) {
+  color: rgb(var(--theme-rgb)); background: rgba(var(--theme-rgb), .08);
+}
+.markdown-navigation .title-anchor.active { font-weight: 600; }
+.markdown-navigation .title-anchor.active::before {
+  content: ""; position: absolute; inset: .5rem auto .5rem -2px; width: 3px;
+  border-radius: 3px; background: rgb(var(--theme-rgb));
+}
+
+/* ============ 图片灯箱 ============ */
+.vb-image-lightbox {
+  position: fixed; inset: 0; z-index: 300; background: rgba(15, 23, 42, .82);
+  display: flex; align-items: center; justify-content: center; padding: 36px;
+}
+.vb-image-lightbox img { max-width: 94vw; max-height: 90vh; object-fit: contain; border-radius: 8px; }
+.vb-image-lightbox-close {
+  position: absolute; top: 16px; right: 22px; width: 38px; height: 38px;
+  border: 0; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; font-size: 26px; cursor: pointer;
+}
+
+/* ============ VanBlog 评论区（对齐 v2.11.1 .vanblog-comment） ============ */
+.vanblog-comment {
+  --ink: #202b3c;
+  --muted: #58687d;
+  --line: #e2e7ee;
+  --field: #cbd5e1;
+  --paper: #fff;
+  --wash: #f6f8fb;
+  --action: #2151ae;
+  container-type: inline-size;
+  margin-top: 1rem;
+  padding: clamp(1rem, 3vw, 2rem) var(--reader-x, clamp(1rem, 4vw, 2rem));
+  background: var(--paper);
+  color: var(--ink);
+  font-size: .875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--vb-border);
+  border-radius: 10px;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, .05);
+}
+[data-theme="dark"] .vanblog-comment {
+  --ink: #edf1f8; --muted: #adb9cc; --line: #333e50; --field: #48566b;
+  --paper: #20232a; --wash: #282d36; --action: #93b4ff;
+}
+.vanblog-comment :where(button, .comment-account, .comment-heading, .comment-list-heading, .comment-target, .comment-sort, .comment-toolbar, .comment-reactions, .comment-meta, .comment-byline, .comment-pages, .comment-profile label) {
+  display: flex; align-items: center; gap: .5rem;
+}
+.vanblog-comment button {
+  justify-content: center; min-height: 2.25rem; color: var(--muted);
+  border: 0; background: transparent; border-radius: .375rem; white-space: nowrap;
+  cursor: pointer; font: inherit; transition: color .15s, background-color .15s;
+}
+.comment-profile svg, .vanblog-comment button svg { flex: none; }
+.vanblog-comment button:disabled { opacity: .55; cursor: default; }
+.vanblog-comment button:enabled:is(:hover, :focus-visible),
+.vanblog-comment button:is([aria-pressed=true], [aria-expanded=true]) { color: var(--action); }
+.vanblog-comment :is(button, a, input, textarea):focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+.vanblog-comment :is(.comment-profile input, textarea) { min-width: 0; width: 100%; color: var(--ink); background: transparent; }
+.vanblog-comment :is(input, textarea)::placeholder { color: var(--muted); }
+.vanblog-comment :is(.comment-heading, .comment-list-heading, .comment-target) { justify-content: space-between; flex-wrap: wrap; }
+.vanblog-comment :is(.comment-heading, .comment-list-heading) h2 { margin: 0; font-size: 1.125rem; font-weight: 600; letter-spacing: 0; line-height: 1.4; color: var(--ink); }
+.comment-heading { margin-bottom: .75rem; }
+.comment-form { border: 1px solid var(--field); border-radius: .75rem; scroll-margin-top: 6rem; }
+.comment-form:focus-within { border-color: var(--action); }
+.comment-target { padding: .25rem 1rem; background: var(--wash); border-radius: .75rem .75rem 0 0; color: var(--action); font-size: .8125rem; }
+.comment-target button { min-height: 1.75rem; padding-inline: .5rem; }
+.comment-profile { display: grid; grid-template-columns: 1fr 1.2fr 1fr; border-bottom: 1px solid var(--line); }
+.comment-profile label { min-width: 0; padding-inline: 1rem; color: var(--muted); }
+.comment-profile label + label { border-inline-start: 1px solid var(--line); }
+.comment-profile label:focus-within { color: var(--action); box-shadow: inset 0 -2px var(--action); }
+.comment-profile input { height: 2.875rem; border: 0; outline: none; font: inherit; }
+.comment-form :is(input, textarea):focus-visible { outline: none; }
+.comment-form .comment-preview,
+.comment-form textarea {
+  display: block; min-height: 7rem; padding: 1rem; resize: vertical;
+  font-size: 1rem; line-height: 1.6; scroll-margin-block: 8rem;
+  border: 0; width: 100%; box-sizing: border-box; outline: none;
+  background: var(--paper); color: var(--ink);
+}
+.comment-form textarea:focus-visible { box-shadow: inset 3px 0 var(--action); }
+.comment-form .comment-preview { background: var(--wash); border-bottom: 1px solid var(--line); }
+.comment-form .comment-toolbar { padding: .5rem .75rem; gap: .25rem; border-top: 1px solid var(--line); background: var(--wash); border-radius: 0 0 .75rem .75rem; flex-wrap: wrap; }
+.comment-toolbar button { padding-inline: .5rem; gap: .375rem; }
+.vanblog-comment .comment-primary {
+  background: var(--ink); color: var(--paper); padding-inline: 1rem;
+  font-weight: 600; margin-inline-start: auto; border-radius: .5rem;
+}
+.vanblog-comment .comment-primary:enabled:is(:hover, :focus-visible) { color: var(--paper); filter: brightness(1.25); }
+.comment-emoji { position: relative; }
+.comment-picker {
+  position: absolute; bottom: calc(100% + .5rem); inset-inline-start: 0; z-index: 20;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  width: min(16rem, 100cqi - 1.75rem); padding: .375rem;
+  background: var(--paper); border: 1px solid var(--line); border-radius: .75rem;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, .18);
+}
+.comment-picker button { font-size: 1.25rem; padding: 0; min-height: 2.25rem; }
+.comment-picker button:hover { background: var(--wash); }
+.vanblog-comment .comment-reactions { justify-content: center; flex-wrap: wrap; margin-bottom: 1rem; gap: .5rem; }
+.comment-reactions button { padding: 0 .625rem; border: 1px solid transparent; font-size: .8125rem; background: var(--wash); border-radius: 1.125rem; }
+.comment-reactions button span:first-child { font-size: 1.125rem; }
+.comment-reactions button:is(:hover, [aria-pressed=true]) { border-color: var(--action); }
+.comment-list-heading { margin-top: 1.5rem; border-bottom: 1px solid var(--line); scroll-margin-top: 6rem; }
+.vanblog-comment .comment-sort { gap: 1.25rem; }
+.comment-sort button { min-width: 2.5rem; border-bottom: 2px solid transparent; border-radius: 0; min-height: 3rem; }
+.comment-sort button[aria-pressed=true] { border-color: currentColor; font-weight: 600; color: var(--ink); }
+.comment-notice { padding: 1.5rem 1rem; text-align: center; color: var(--muted); }
+.comment-thread { padding-top: 1.25rem; }
+.comment-thread + .comment-thread { margin-top: 1rem; border-top: 1px solid var(--line); }
+.comment-message {
+  display: grid; grid-template-columns: 2.5rem minmax(0, 1fr);
+  column-gap: .875rem; row-gap: .25rem;
+}
+.comment-message > :not(.comment-avatar) { grid-column: 2; min-width: 0; }
+.comment-avatar {
+  position: relative; display: grid; place-items: center; aspect-ratio: 1; align-self: start;
+  grid-row: 1 / 3; overflow: hidden; background: color-mix(in srgb, var(--action) 9%, var(--paper));
+  color: var(--action); font-weight: 600; border-radius: 50%;
+}
+.comment-byline { flex-wrap: wrap; color: var(--muted); }
+.comment-byline :is(a, strong) { font-weight: 600; color: var(--ink); font-size: 1rem; text-decoration: none; }
+.comment-byline a:hover { text-decoration: underline; }
+.comment-badge { line-height: 1.6; padding-inline: .375rem; border-radius: .25rem; font-size: .75rem; color: var(--action); background: color-mix(in srgb, var(--action) 9%, var(--paper)); }
+.vanblog-comment .comment-text.markdown-body {
+  min-width: 0; background: transparent; color: var(--ink); font: inherit;
+  font-size: 1rem; line-height: 1.65; overflow-wrap: anywhere;
+}
+.vanblog-comment .comment-text :is(h1, h2, h3, h4, h5, h6) { font-size: 1.125em; line-height: 1.4; }
+.vanblog-comment .comment-text :is(h1, h2, h3, h4, h5, h6)::before { content: none; }
+.vanblog-comment .comment-text :is(pre, table) { max-width: 100%; overflow-x: auto; }
+.vanblog-comment .comment-text img { max-width: 100%; height: auto; }
+.vanblog-comment .comment-text > :first-child { margin-top: 0; }
+.vanblog-comment .comment-text > :last-child { margin-bottom: 0; }
+.vanblog-comment .comment-meta { gap: .875rem; font-size: .8125rem; color: var(--muted); flex-wrap: wrap; }
+.comment-meta button { gap: .375rem; min-width: 2.5rem; min-height: 1.75rem; padding-inline: .25rem; }
+.comment-meta button svg { width: 1rem; height: 1rem; }
+.comment-like { margin-inline-start: auto; }
+.comment-like[aria-pressed=true] svg, .comment-like.active svg { fill: currentColor; color: var(--action); }
+.comment-replies { margin: .75rem 0 0 3.375rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--line); }
+.comment-replies .comment-message { grid-template-columns: 2rem minmax(0, 1fr); column-gap: .75rem; }
+.comment-replies .comment-message + .comment-message { margin-top: 1rem; }
+.comment-back-top { display: block; margin-top: 1rem; padding-block: .625rem; text-align: center; color: var(--muted); text-decoration: underline; text-underline-offset: .25em; }
+
+@container (max-width: 37rem) {
+  .comment-profile { grid-template-columns: minmax(0, 1fr); }
+  .comment-profile label + label { border-inline-start: 0; border-top: 1px solid var(--line); }
+  .comment-profile input { font-size: 1rem; }
+  .comment-profile label { padding-inline: .75rem; }
+  .comment-form .comment-preview, .comment-form textarea { padding: .75rem; min-height: 6.5rem; }
+  .comment-form .comment-toolbar { padding: .375rem .5rem; }
+  .comment-toolbar button { padding-inline: .375rem; }
+  .comment-device, .comment-emoji button span { display: none; }
+  .comment-emoji > button { min-width: 2.5rem; }
+  .comment-replies { margin-inline-start: .5rem; padding-inline-start: .75rem; }
+  .comment-message, .comment-replies .comment-message { grid-template-columns: 2rem minmax(0, 1fr); column-gap: .625rem; row-gap: .5rem; }
+  .comment-message .comment-avatar { grid-row: 1; }
+  .comment-message :is(.comment-text, .comment-meta) { grid-column: 1 / -1; }
+}
+
+@media (max-width: 900px) {
+  .vb-grid:has(.vb-post-page) { grid-template-columns: minmax(0, 1fr); }
+  #toc-card { display: none; }
+  .post-card { padding: 20px 16px; }
+  .reader-title { font-size: 22px; }
+}

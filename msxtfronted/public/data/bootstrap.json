@@ -1,0 +1,82 @@
+{
+  "archive": [],
+  "auth": {
+    "image_captcha": true,
+    "mail_enabled": false,
+    "slide_captcha": true,
+    "turnstile_site_key": ""
+  },
+  "categories": [
+    {
+      "created_at": "2026-01-01T00:00:00Z",
+      "hidden": false,
+      "id": 1,
+      "name": "技术随笔",
+      "parent_id": null,
+      "post_count": 0,
+      "slug": "notes",
+      "sort_order": 0
+    }
+  ],
+  "comments": [],
+  "contacts": [
+    { "id": 1, "label": "邮箱", "type": "text", "value": "hello@example.com" },
+    { "id": 2, "label": "GitHub", "type": "link", "value": "https://github.com" }
+  ],
+  "generated_at": "2026-01-01T00:00:00Z",
+  "posts": [],
+  "projects": [
+    {
+      "created_at": "2026-01-01T00:00:00Z",
+      "description": "把你的项目写在这里。",
+      "icon_text": "✦",
+      "icon_url": "",
+      "id": 1,
+      "link": "https://example.com",
+      "link_text": "查看详情",
+      "sort_order": 1,
+      "title": "示例项目"
+    }
+  ],
+  "reactions": {},
+  "settings": {
+    "author_avatar": "",
+    "author_banner": "",
+    "author_bio": "在这里写一段自我介绍。",
+    "author_name": "博主",
+    "blog_url": "/blog",
+    "comment_moderation": false,
+    "contact_url": "",
+    "email": "hello@example.com",
+    "github_url": "https://github.com",
+    "hero_badge_en": "CODE · ORBIT · JOURNEY",
+    "hero_badge_image": "",
+    "hero_badge_line1": "我的",
+    "hero_badge_line2": "博客",
+    "hero_greeting": "你好，我是",
+    "hero_name": "博主",
+    "hero_subtitle": "用 Rust 与 Vue 写的个人站点",
+    "hero_tagline": "以代码为舟，驶向星途。",
+    "hero_title": "个人技术博客",
+    "hero_wave": "👋",
+    "icp": "",
+    "posts_per_page": 8,
+    "site_created_at": "2026-01-01T00:00:00Z",
+    "site_subtitle": "安静写作，认真生活",
+    "site_title": "码上星途",
+    "source_url": "https://github.com",
+    "storage_type": "local"
+  },
+  "stats": {
+    "categories": 1,
+    "comments": 0,
+    "likes": 0,
+    "posts": 0,
+    "site_views": 0,
+    "tags": 0,
+    "views": 0,
+    "visitors": 0,
+    "words": 0
+  },
+  "tags": []
+}
