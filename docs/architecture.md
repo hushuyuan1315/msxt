@@ -113,7 +113,7 @@ flowchart LR
 ```
 .
 ├── README.md                       # 项目概览
-├── docs/                           # 架构、部署、安全、开发账本
+├── docs/                           # 架构、部署、安全
 ├── Dockerfile / docker-compose.yml # Docker 部署
 ├── scripts/deploy.mjs              # 一键 / Agent 部署与脱敏自检
 ├── msxtbackend/                    # Axum + SQLite 本地后端

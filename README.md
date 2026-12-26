@@ -64,7 +64,6 @@ node scripts/deploy.mjs docker
 - [部署指南](docs/deployment.md) — 零基础从注册账号到上线的完整宝宝教程（含本地/Docker、SMTP、登录解锁、R2 账本）
 - [架构设计与业务流转](docs/architecture.md) — 三端代码库、单一真源、静态优先、功能清单、目录结构、测试命令
 - [省请求核算与脱敏清单](docs/security.md) — 免费额度用量估算、不入库文件与自检
-- [开发账本](docs/agent-ledger.md) — Agent、模型与积分统计
 
 ## 🤝 贡献
 
@@ -79,4 +78,4 @@ node scripts/deploy.mjs docker
 
 ## 📄 许可证
 
-[MIT](LICENSE)（可自行修改）。使用前请替换所有占位密钥、高熵入口与示例数据；本项目不提供任何「绝对安全」保证，所有已知边界均在文档中如实说明。
+[MIT](LICENSE)
