@@ -9,6 +9,7 @@ type SlideData = {
   width: number
   height: number
   piece_size: number
+  piece_y?: number
 }
 
 const props = defineProps<{ show: boolean; title?: string }>()
@@ -109,6 +110,7 @@ function onPointerUp(event: PointerEvent) {
               :src="svgUri(challenge.piece)"
               :style="{
                 left: offset + 'px',
+                top: (challenge.piece_y ?? 0) + 'px',
                 width: challenge.piece_size + 'px',
                 height: challenge.piece_size + 'px',
               }"

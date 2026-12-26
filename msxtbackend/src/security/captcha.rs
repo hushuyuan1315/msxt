@@ -177,6 +177,7 @@ pub struct SlideChallenge {
     pub width: i32,
     pub height: i32,
     pub piece_size: i32,
+    pub piece_y: i32,
 }
 
 fn decorations() -> (String, Vec<(i32, i32, i32, String)>) {
@@ -223,7 +224,8 @@ pub fn create_slide_challenge(secret: &str, ip: &str) -> SlideChallenge {
     let mut rng = rand::thread_rng();
     let target_offset = rng.gen_range(45..236);
     let gap_x = target_offset + PIECE / 2;
-    let gap_y = rng.gen_range(44..SLIDE_H - 38);
+    let piece_y = 52;
+    let gap_y = piece_y + PIECE / 2;
     let (defs, items) = decorations();
     let deco_bg = render_decorations(&items, 0, 0);
 
@@ -264,6 +266,7 @@ pub fn create_slide_challenge(secret: &str, ip: &str) -> SlideChallenge {
         width: SLIDE_W,
         height: SLIDE_H,
         piece_size: PIECE,
+        piece_y,
     }
 }
 

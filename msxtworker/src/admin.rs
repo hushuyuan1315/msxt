@@ -137,7 +137,7 @@ pub async fn slide_challenge(State(state): State<AppState>, headers: HeaderMap) 
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{piece_size}\" height=\"{piece_size}\" viewBox=\"0 0 {piece_size} {piece_size}\"><rect x=\"1\" y=\"1\" width=\"{}\" height=\"{}\" rx=\"6\" fill=\"#4f46e5\" stroke=\"#fff\" stroke-width=\"2\"/><path d=\"M12 21 L21 12 L30 21\" stroke=\"#fff\" stroke-width=\"2\" fill=\"none\"/></svg>",
         piece_size - 2, piece_size - 2
     );
-    Ok(Json(json!({ "token": token, "background": background, "piece": piece, "width": width, "height": height, "piece_size": piece_size })))
+    Ok(Json(json!({ "token": token, "background": background, "piece": piece, "width": width, "height": height, "piece_size": piece_size, "piece_y": 52 })))
 }
 
 fn verify_slide(state: &AppState, token: &str, offset: i64, trace: Option<&Value>, ip: &str) -> ApiResult<()> {

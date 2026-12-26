@@ -552,6 +552,7 @@ export const api = {
       width: number
       height: number
       piece_size: number
+      piece_y?: number
     }>('/auth/slide'),
   securityStatus: () =>
     request<{
