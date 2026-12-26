@@ -71,7 +71,7 @@ node scripts/deploy.mjs docker
 
 ### 致谢
 
-本项目的页面与风格设计参考了以下两位作者的开源项目，感谢他们的分享：
+本项目的部分页面版式、样式与实现源自以下两位作者的开源项目，感谢他们的分享：
 
 - **博客页面参考**：[LC044](https://github.com/LC044) 的 [TimelessTales](https://github.com/LC044/TimelessTales)（MIT，一个极简的个人主页）
 - **博客风格与版式实现**：[Mereithhh](https://github.com/Mereithhh) 的 [VanBlog](https://github.com/Mereithhh/vanblog)（GPL-3.0，后台、编辑器、详情页、评论与目录等页面样式按其版式实现，本项目以 GPL-3.0 同协议共享）
