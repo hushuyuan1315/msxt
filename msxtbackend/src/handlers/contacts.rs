@@ -49,7 +49,9 @@ fn validate_payload(payload: &ContactPayload, kind: &str) -> Result<()> {
         "link" if !value.starts_with("https://") && !value.starts_with("http://") && !value.starts_with("mailto:") => {
             return Err(AppError::BadRequest("链接需以 https://、http:// 或 mailto: 开头".into()));
         }
-        "image" if !value.starts_with("/uploads/") && !value.starts_with("https://") && !value.starts_with("http://") => {
+        // 云端 R2 返回站内相对路径（/cdn-cgi/image/.../api/media/file?name=...），与本地 /uploads/ 一并放行
+        "image" if !(value.starts_with('/') && !value.starts_with("//"))
+            && !value.starts_with("https://") && !value.starts_with("http://") => {
             return Err(AppError::BadRequest("图片请上传文件或填写 http(s) 图片地址".into()));
         }
         _ => {}

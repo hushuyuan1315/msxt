@@ -640,13 +640,19 @@ function editContact(c: Contact) {
   })
 }
 
+function absoluteMediaUrl(value: string): string {
+  const v = value.trim()
+  if (v.startsWith('/') && !v.startsWith('//')) return new URL(v, window.location.origin).href
+  return v
+}
+
 async function uploadContactImage(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   if (!file) return
   try {
     const res = await api.upload(file)
-    contactForm.value = res.url
+    contactForm.value = absoluteMediaUrl(res.url)
     notify('图片已上传', 'success')
   } catch (e) {
     notify(e instanceof Error ? e.message : '上传失败', 'error')
@@ -662,7 +668,7 @@ async function saveContact() {
   }
   const payload = {
     label: contactForm.label.trim(),
-    value: contactForm.value.trim(),
+    value: contactForm.type === 'image' ? absoluteMediaUrl(contactForm.value) : contactForm.value.trim(),
     type: contactForm.type,
   }
   try {

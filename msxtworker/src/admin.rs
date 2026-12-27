@@ -723,7 +723,9 @@ fn validate_contact(kind: &str, label: &str, value: &str) -> ApiResult<()> {
     if kind == "link" && !(value.starts_with("https://") || value.starts_with("http://") || value.starts_with("mailto:")) {
         return Err(AppError::bad("链接需以 https://、http:// 或 mailto: 开头"));
     }
-    if kind == "image" && !(value.starts_with("/uploads/") || value.starts_with("https://") || value.starts_with("http://")) {
+    // 云端 R2 返回站内相对路径（/cdn-cgi/image/.../api/media/file?name=...），与本地 /uploads/ 一并放行
+    let is_site_path = value.starts_with('/') && !value.starts_with("//");
+    if kind == "image" && !(is_site_path || value.starts_with("https://") || value.starts_with("http://")) {
         return Err(AppError::bad("图片请上传文件或填写 http(s) 图片地址"));
     }
     Ok(())
