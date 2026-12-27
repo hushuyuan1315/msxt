@@ -1,6 +1,8 @@
 # 码上星途（MSXT）
 
 > 一款为**单人长期运营**设计的极简个人博客系统
+>
+> 源码仓库：[GitHub](https://github.com/hushuyuan1315/msxt) · [Gitee](https://gitee.com/onetree1314/msxt)
 
 基于 Rust + Vue 3.6 Vapor 构建，支持本机、Docker、独立服务器，也可**在免费额度内运行于 Cloudflare 全 Serverless（Worker + D1 + KV + Static Assets）**。全 Safe Rust，公开内容优先使用静态快照。
 
