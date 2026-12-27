@@ -78,4 +78,4 @@ node scripts/deploy.mjs docker
 
 ## 📄 许可证
 
-[GNU General Public License v3.0](LICENSE)（强 copyleft：允许商用、修改与再分发，分发时须提供完整源码，衍生作品须以 GPL-3.0 同协议开放）
+[GNU General Public License v3.0](LICENSE)
