@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { api } from '@/api'
 import { notify } from '@/composables/useSite'
+import { uploadFileSmart } from '@/utils/transfer'
 
 const props = defineProps<{
   modelValue: string
@@ -23,9 +24,9 @@ async function uploadFiles(files: FileList | File[]) {
   }
   uploading.value = true
   try {
-    const res = await api.upload(file)
+    const res = await uploadFileSmart(file, { priority: 'normal' })
     emit('update:modelValue', res.url)
-    notify('上传成功', 'success')
+    notify(res.instant ? '秒传命中' : '上传成功', 'success')
   } catch (e) {
     notify(e instanceof Error ? e.message : '上传失败', 'error')
   } finally {

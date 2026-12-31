@@ -6,6 +6,7 @@ import { categories, loadSite, notify, user } from '@/composables/useSite'
 import ImageUpload from '@/components/ImageUpload.vue'
 import MarkdownEditor from '@/components/MarkdownEditor.vue'
 import { icon } from '@/utils/editorIcons'
+import { uploadFileSmart } from '@/utils/transfer'
 import { ADMIN_ENTRY } from '@/config'
 
 const route = useRoute()
@@ -70,8 +71,8 @@ function applyTemplate(id: number) {
 }
 
 async function uploadImage(file: File): Promise<string> {
-  const res = await api.upload(file)
-  notify('文件上传成功', 'success')
+  const res = await uploadFileSmart(file, { priority: 'high' })
+  notify(res.instant ? '秒传命中' : '文件上传成功', 'success')
   return res.url
 }
 

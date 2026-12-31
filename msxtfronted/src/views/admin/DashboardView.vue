@@ -19,6 +19,7 @@ import {
 import { ADMIN_ENTRY } from '@/config'
 import { clearSession, loadSite, notify, settings, stats, user } from '@/composables/useSite'
 import { formatDate, formatNumber } from '@/utils/format'
+import { uploadFileSmart } from '@/utils/transfer'
 import ImageUpload from '@/components/ImageUpload.vue'
 import PasswordInput from '@/components/PasswordInput.vue'
 import MediaLibrary from './MediaLibrary.vue'
@@ -651,9 +652,9 @@ async function uploadContactImage(event: Event) {
   const file = input.files?.[0]
   if (!file) return
   try {
-    const res = await api.upload(file)
+    const res = await uploadFileSmart(file, { priority: 'normal' })
     contactForm.value = absoluteMediaUrl(res.url)
-    notify('图片已上传', 'success')
+    notify(res.instant ? '秒传命中' : '图片已上传', 'success')
   } catch (e) {
     notify(e instanceof Error ? e.message : '上传失败', 'error')
   } finally {

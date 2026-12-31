@@ -64,6 +64,7 @@ export interface TocItem {
 export interface RenderResult {
   html: string
   toc: TocItem[]
+  lineAnchors?: number[]
 }
 
 export const calloutKinds = ['info', 'note', 'tip', 'warning', 'danger'] as const
@@ -256,7 +257,7 @@ const DOMPURIFY_OPTIONS = {
 }
 
 /** 渲染写文章实时预览（与 VanBlog renderMarkdownPreview 对齐） */
-export function renderMarkdownPreview(source: string, options: { copyLabel?: string; withToc?: boolean } = {}): RenderResult {
+export function renderMarkdownPreview(source: string, options: { copyLabel?: string; withToc?: boolean; withLineAnchors?: boolean } = {}): RenderResult {
   const copyLabel = options.copyLabel ?? '复制代码'
   const toc: TocItem[] = []
   let headingIndex = 0
@@ -345,7 +346,22 @@ export function renderMarkdownPreview(source: string, options: { copyLabel?: str
     /<a href="(https?:\/\/[^"]+)"/g,
     '<a href="$1" target="_blank" rel="noopener noreferrer"',
   )
-  return { html: clean, toc }
+  let lineAnchors: number[] | undefined
+  if (options.withLineAnchors) {
+    const rawSrc = String(source || '')
+    const tokens = previewParser.lexer(rawSrc) as Array<Token & { raw?: string }>
+    lineAnchors = []
+    let cursor = 0
+    for (const token of tokens) {
+      if (token.type === 'space') continue
+      const raw = token.raw || ''
+      const idx = raw ? rawSrc.indexOf(raw, cursor) : cursor
+      const at = idx >= 0 ? idx : cursor
+      lineAnchors.push(rawSrc.slice(0, at).split('\n').length)
+      if (idx >= 0) cursor = idx + raw.length
+    }
+  }
+  return { html: clean, toc, lineAnchors }
 }
 
 /** 前台文章渲染（共享同一套扩展，支持 KaTeX / Mermaid / Callout / 脚注） */

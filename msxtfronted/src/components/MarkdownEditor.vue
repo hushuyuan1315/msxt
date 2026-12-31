@@ -25,6 +25,7 @@ import {
 } from '@/utils/markdownCodec'
 import { icon } from '@/utils/editorIcons'
 import { handleCodeCopy } from '@/utils/clipboard'
+import { notify } from '@/composables/useSite'
 import 'katex/dist/katex.min.css'
 
 type Mode = 'source' | 'rich'
@@ -64,9 +65,11 @@ const fileInput = ref<HTMLInputElement | null>(null)
 
 let cmView: EditorView | null = null
 let tiptap: TiptapEditor | null = null
-let syncingScroll = false
+let ignoreScrollUntil = 0
+let previewAnchors: Array<{ line: number; el: HTMLElement }> = []
 
-const previewHtml = computed(() => renderMarkdownPreview(props.modelValue).html)
+const preview = computed(() => renderMarkdownPreview(props.modelValue, { withLineAnchors: true }))
+const previewHtml = computed(() => preview.value.html)
 const calloutKinds: { kind: CalloutKind; label: string; icon: string }[] = [
   { kind: 'info', label: '相关信息', icon: 'info' },
   { kind: 'note', label: '注', icon: 'note' },
@@ -200,7 +203,7 @@ function findDivider(markdown: string) {
   return null
 }
 
-function insertSnippet(snippet: string, selectOffset?: number) {
+function insertSnippet(snippet: string, selectOffset?: number, keepScroll = false) {
   if (mode.value === 'rich' && tiptap) {
     tiptap.chain().focus().insertContent(snippet).run()
     return
@@ -208,12 +211,19 @@ function insertSnippet(snippet: string, selectOffset?: number) {
   if (mode.value !== 'source' || !cmView) return
   const view = cmView
   const pos = view.state.selection.main.head
+  const scroller = view.scrollDOM
+  const prevTop = scroller.scrollTop
   view.dispatch({
     changes: { from: pos, to: pos, insert: snippet },
     selection: { anchor: pos + (selectOffset ?? snippet.length) },
-    scrollIntoView: true,
+    scrollIntoView: !keepScroll,
   })
-  view.focus()
+  if (keepScroll) {
+    scroller.scrollTop = prevTop
+    view.contentDOM.focus({ preventScroll: true })
+  } else {
+    view.focus()
+  }
 }
 
 function insertCallout(kind: CalloutKind, title: string) {
@@ -239,14 +249,27 @@ function isImageFile(file: File): boolean {
   return file.type.startsWith('image/') || /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(file.name)
 }
 
+function escapeHtmlAttr(value: string): string {
+  return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] || c)
+}
+
 async function uploadAndInsert(file: File) {
   isUploading.value = true
   try {
     const url = await props.upload(file)
     const alt = file.name.replace(/\.[^.]+$/, '') || 'file'
-    insertSnippet(isImageFile(file) ? `![${alt}](${url})` : `[${file.name}](${url})`)
+    if (mode.value === 'rich' && tiptap) {
+      const safeUrl = escapeHtmlAttr(url)
+      const html = isImageFile(file)
+        ? `<img src="${safeUrl}" alt="${escapeHtmlAttr(alt)}" />`
+        : `<a href="${safeUrl}">${escapeHtmlAttr(file.name)}</a>`
+      tiptap.chain().focus().insertContent(html).run()
+      return
+    }
+    const mdUrl = url.replace(/ /g, '%20').replace(/\)/g, '%29')
+    insertSnippet(isImageFile(file) ? `![${alt}](${mdUrl})` : `[${file.name}](${mdUrl})`, undefined, true)
   } catch (e) {
-    alert(e instanceof Error ? e.message : '文件上传失败')
+    notify(e instanceof Error ? e.message : '文件上传失败', 'error')
   } finally {
     isUploading.value = false
     if (fileInput.value) fileInput.value.value = ''
@@ -307,13 +330,8 @@ function createSourceEditor(initial: string) {
             }
             return false
           },
-          scroll(event) {
-            if (!syncScroll.value || syncingScroll || !showPreview.value || !previewRef.value) return false
-            const target = event.target as HTMLElement
-            const ratio = target.scrollTop / Math.max(1, target.scrollHeight - target.clientHeight)
-            syncingScroll = true
-            previewRef.value.scrollTop = ratio * Math.max(1, previewRef.value.scrollHeight - previewRef.value.clientHeight)
-            requestAnimationFrame(() => { syncingScroll = false })
+          scroll() {
+            syncPreviewFromSource()
             return false
           },
         }),
@@ -345,6 +363,23 @@ function createRichEditor(initialMd: string) {
       TaskList, TaskItem.configure({ nested: true }),
     ],
     content: markdownToTiptapHtml(initialMd),
+    editorProps: {
+      handlePaste: (_view, event) => {
+        for (const item of Array.from(event.clipboardData?.items || [])) {
+          if (item.kind === 'file') {
+            const file = item.getAsFile()
+            if (file) { event.preventDefault(); void uploadAndInsert(file); return true }
+          }
+        }
+        return false
+      },
+      handleDrop: (_view, event, _slice, moved) => {
+        if (moved) return false
+        const file = event.dataTransfer?.files?.[0]
+        if (file) { event.preventDefault(); void uploadAndInsert(file); return true }
+        return false
+      },
+    },
     onUpdate: ({ editor }) => emit('update:modelValue', tiptapHtmlToMarkdown(editor.getHTML())),
   })
 }
@@ -430,16 +465,73 @@ function onPreviewClick(event: MouseEvent) {
 function toggleSyncScroll() {
   syncScroll.value = !syncScroll.value
   localStorage.setItem('vanblog_editor_sync_scroll', String(syncScroll.value))
+  if (syncScroll.value) syncPreviewFromSource()
 }
 
-function onPreviewScroll(event: Event) {
-  if (!syncScroll.value || syncingScroll || mode.value !== 'source' || !cmView) return
-  const target = event.target as HTMLElement
-  const ratio = target.scrollTop / Math.max(1, target.scrollHeight - target.clientHeight)
-  syncingScroll = true
+function elementTop(root: HTMLElement, el: HTMLElement): number {
+  return el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop
+}
+
+function refreshPreviewAnchors() {
+  const root = previewRef.value
+  const lines = preview.value.lineAnchors
+  if (!root || !lines) { previewAnchors = []; return }
+  const children = Array.from(root.children) as HTMLElement[]
+  const total = Math.min(children.length, lines.length)
+  for (let i = 0; i < total; i++) children[i].dataset.srcLine = String(lines[i])
+  const headings = Array.from(root.querySelectorAll('h1,h2,h3,h4,h5,h6')) as HTMLElement[]
+  const items = outline.value
+  const src = (props.modelValue || '').replace(/\r\n?/g, '\n')
+  for (let i = 0; i < Math.min(headings.length, items.length); i++) {
+    headings[i].dataset.srcLine = String(src.slice(0, items[i].pos).split('\n').length)
+  }
+  previewAnchors = Array.from(root.querySelectorAll<HTMLElement>('[data-src-line]'))
+    .map((el) => ({ line: Number(el.dataset.srcLine) || 1, el }))
+    .sort((a, b) => a.line - b.line || elementTop(root, a.el) - elementTop(root, b.el))
+}
+
+function syncPreviewFromSource() {
+  if (!syncScroll.value || performance.now() < ignoreScrollUntil || !showPreview.value || !previewRef.value || !cmView) return
+  const root = previewRef.value
   const scroller = cmView.scrollDOM
-  scroller.scrollTop = ratio * Math.max(1, scroller.scrollHeight - scroller.clientHeight)
-  requestAnimationFrame(() => { syncingScroll = false })
+  const line = cmView.state.doc.lineAt(cmView.lineBlockAtHeight(scroller.scrollTop).from).number
+  let prev = previewAnchors[0]
+  let next: (typeof previewAnchors)[number] | undefined
+  for (const a of previewAnchors) {
+    if (a.line <= line) prev = a
+    else { next = a; break }
+  }
+  if (!prev) return
+  let top = elementTop(root, prev.el)
+  if (next && next.line > prev.line) {
+    const nextTop = elementTop(root, next.el)
+    // 相邻块高度悬殊（中间夹大图）时直接对齐起点，避免插值造成跳屏
+    if (nextTop - top <= 600) {
+      const ratio = Math.min(1, Math.max(0, (line - prev.line) / (next.line - prev.line)))
+      top += (nextTop - top) * ratio
+    }
+  }
+  ignoreScrollUntil = performance.now() + 90
+  root.scrollTop = Math.max(0, top - 8)
+}
+
+function syncSourceFromPreview() {
+  if (!syncScroll.value || performance.now() < ignoreScrollUntil || mode.value !== 'source' || !cmView || !previewRef.value) return
+  const root = previewRef.value
+  let picked = previewAnchors[0]
+  for (const a of previewAnchors) {
+    if (elementTop(root, a.el) <= root.scrollTop + 24) picked = a
+    else break
+  }
+  if (!picked) return
+  const lineNo = Math.min(picked.line, cmView.state.doc.lines)
+  const block = cmView.lineBlockAt(cmView.state.doc.line(lineNo).from)
+  ignoreScrollUntil = performance.now() + 90
+  cmView.scrollDOM.scrollTop = Math.max(0, block.top)
+}
+
+function onPreviewScroll() {
+  syncSourceFromPreview()
 }
 
 async function uploadClipboard() {
@@ -476,13 +568,19 @@ watch(() => props.modelValue, (value) => {
   }
 })
 
-watch(previewHtml, () => {
-  nextTick(() => renderMermaidBlocks(previewRef.value, document.documentElement.classList.contains('dark')))
-})
+function renderPreviewExtras() {
+  nextTick(() => {
+    refreshPreviewAnchors()
+    renderMermaidBlocks(previewRef.value, document.documentElement.classList.contains('dark'))
+  })
+}
+
+watch(previewHtml, renderPreviewExtras)
+watch(showPreview, (visible) => { if (visible) renderPreviewExtras() })
 
 onMounted(() => {
   createSourceEditor(props.modelValue)
-  nextTick(() => renderMermaidBlocks(previewRef.value, document.documentElement.classList.contains('dark')))
+  renderPreviewExtras()
 })
 
 onBeforeUnmount(() => {
