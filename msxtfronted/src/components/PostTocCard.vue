@@ -1,6 +1,6 @@
 <script setup vapor lang="ts">
-import { computed } from 'vue'
-import { postToc, setActiveHeading, toggleTocBranch } from '@/composables/usePostToc'
+import { computed, onUnmounted } from 'vue'
+import { postToc, scrollToHeading, stopHeadingTracking, toggleTocBranch } from '@/composables/usePostToc'
 import type { TocItem } from '@/utils/markdown'
 
 const visible = computed(() => postToc.items.length > 0)
@@ -23,11 +23,10 @@ function isHidden(item: TocItem): boolean {
   return false
 }
 function jump(id: string) {
-  const el = document.getElementById(id)
-  if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' })
-  setActiveHeading(id)
-  window.history.replaceState(null, '', `#${encodeURIComponent(id)}`)
+  scrollToHeading(id, { updateHash: true })
 }
+
+onUnmounted(stopHeadingTracking)
 </script>
 
 <template>

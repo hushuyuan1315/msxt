@@ -3,7 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { api, getSnapshot, loadSnapshot, type Comment, type Post } from '@/api'
 import { notify, settings } from '@/composables/useSite'
-import { clearPostToc, setActiveHeading, setPostToc } from '@/composables/usePostToc'
+import { clearPostToc, scrollToHeading, setActiveHeading, setPostToc } from '@/composables/usePostToc'
 import { renderMarkdown, renderMarkdownPreview, renderMermaidBlocks, type TocItem } from '@/utils/markdown'
 import { formatDate, formatNumber, relativeDate } from '@/utils/format'
 import { handleCodeCopy } from '@/utils/clipboard'
@@ -161,6 +161,9 @@ async function loadPost() {
     if (request !== postRevision || disposed) return
     if (post.value && !error.value) {
       renderMermaidBlocks(document.querySelector('.post-content .prose'), document.documentElement.dataset.theme === 'dark')
+      const hash = window.location.hash.slice(1)
+      const hashTarget = hash && toc.value.find(item => item.id === hash || encodeURIComponent(item.id) === hash)
+      if (hashTarget) scrollToHeading(hashTarget.id)
       requestAnimationFrame(scrollSpy)
       const section = document.getElementById('waline')
       if (section && 'IntersectionObserver' in window) {
